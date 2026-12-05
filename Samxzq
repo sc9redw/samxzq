@@ -1,4 +1,4 @@
--- LocalScript — Уведомления с новогодним декором (без звуков и без сугроба)
+-- LocalScript — Уведомления с меню кастомизации и кликом
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -11,6 +11,56 @@ local playerGui = player:WaitForChild("PlayerGui")
 local HOLD_TIME = 2
 local SMALL_SIZE = UDim2.new(0, 170, 0, 50)
 local BIG_SIZE = UDim2.new(0, 300, 0, 60)
+
+-- ТЕКУЩАЯ ТЕМА
+local currentTheme = "Christmas"
+
+-- КОНФИГУРАЦИЯ ТЕМ
+local THEMES = {
+    -- Старые темы
+    ["Christmas"] = {Bg = Color3.fromRGB(15, 15, 15), Stroke = Color3.fromRGB(255, 0, 0), Text = Color3.fromRGB(255, 255, 255), Icon = "🎀", Decor1 = "🎄", Decor2 = "🎁", Decor3 = "⛄️", Snow = true},
+    ["Halloween"] = {Bg = Color3.fromRGB(30, 10, 0), Stroke = Color3.fromRGB(255, 140, 0), Text = Color3.fromRGB(255, 165, 0), Icon = "👻", Decor1 = "🎃", Decor2 = "🦇", Decor3 = "🍬", Snow = false},
+    ["Purple"] = {Bg = Color3.fromRGB(40, 0, 80), Stroke = Color3.fromRGB(180, 0, 255), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Pink"] = {Bg = Color3.fromRGB(80, 0, 40), Stroke = Color3.fromRGB(255, 105, 180), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Black"] = {Bg = Color3.fromRGB(0, 0, 0), Stroke = Color3.fromRGB(50, 50, 50), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Grey"] = {Bg = Color3.fromRGB(40, 40, 40), Stroke = Color3.fromRGB(150, 150, 150), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Yellow"] = {Bg = Color3.fromRGB(80, 80, 0), Stroke = Color3.fromRGB(255, 255, 0), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Beige"] = {Bg = Color3.fromRGB(60, 50, 40), Stroke = Color3.fromRGB(245, 245, 220), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Red"] = {Bg = Color3.fromRGB(80, 0, 0), Stroke = Color3.fromRGB(255, 0, 0), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Blue"] = {Bg = Color3.fromRGB(0, 0, 80), Stroke = Color3.fromRGB(0, 100, 255), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Green"] = {Bg = Color3.fromRGB(0, 60, 0), Stroke = Color3.fromRGB(0, 255, 0), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Lime"] = {Bg = Color3.fromRGB(40, 80, 0), Stroke = Color3.fromRGB(150, 255, 0), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Cyan"] = {Bg = Color3.fromRGB(0, 60, 80), Stroke = Color3.fromRGB(0, 255, 255), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Magenta"] = {Bg = Color3.fromRGB(80, 0, 80), Stroke = Color3.fromRGB(255, 0, 255), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Coral"] = {Bg = Color3.fromRGB(80, 40, 40), Stroke = Color3.fromRGB(255, 127, 80), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Mint"] = {Bg = Color3.fromRGB(0, 60, 60), Stroke = Color3.fromRGB(189, 252, 201), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Lavender"] = {Bg = Color3.fromRGB(60, 40, 80), Stroke = Color3.fromRGB(230, 230, 250), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Sky"] = {Bg = Color3.fromRGB(0, 60, 100), Stroke = Color3.fromRGB(135, 206, 235), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Peach"] = {Bg = Color3.fromRGB(80, 60, 40), Stroke = Color3.fromRGB(255, 218, 185), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Gold"] = {Bg = Color3.fromRGB(80, 60, 0), Stroke = Color3.fromRGB(255, 215, 0), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    ["Navy"] = {Bg = Color3.fromRGB(0, 0, 50), Stroke = Color3.fromRGB(0, 0, 128), Text = Color3.fromRGB(255, 255, 255), Icon = "", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false},
+    
+    -- НОВЫЕ ТЕМЫ
+    ["billi alish"] = {
+        Bg = Color3.fromRGB(50, 50, 50), 
+        BgImage = "rbxassetid://96872763324980", -- Картинка из скрипта неба
+        Stroke = Color3.fromRGB(255, 255, 255), 
+        Text = Color3.fromRGB(255, 255, 255), 
+        Icon = "✨", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false
+    },
+    ["Pompompurin"] = {
+        Bg = Color3.fromRGB(240, 220, 150), -- Бежевый
+        Stroke = Color3.fromRGB(200, 150, 50), 
+        Text = Color3.fromRGB(100, 50, 0), 
+        Icon = "🍮", Decor1 = "", Decor2 = "", Decor3 = "", Snow = false
+    },
+    ["Pusheen"] = {
+        Bg = Color3.fromRGB(30, 0, 0), -- Темно-красно-коричневый (черно-красный)
+        Stroke = Color3.fromRGB(200, 50, 50), 
+        Text = Color3.fromRGB(255, 255, 255), 
+        Icon = "🎅", Decor1 = "🐱", Decor2 = "🧡", Decor3 = "", Snow = false
+    }
+}
 
 -- ИКОНКИ ПРЕДМЕТОВ
 local ICONS = {
@@ -27,51 +77,6 @@ screenGui.Name = "NotificationGui"
 screenGui.ResetOnSpawn = false
 screenGui.IgnoreGuiInset = true
 screenGui.Parent = playerGui
-
--- РАДУЖНЫЙ КРЕДИТ
-local creditGui = Instance.new("ScreenGui")
-creditGui.Name = "CreditGui"
-creditGui.ResetOnSpawn = false
-creditGui.IgnoreGuiInset = true
-creditGui.DisplayOrder = 999
-creditGui.Parent = playerGui
-
-local creditText = Instance.new("TextLabel")
-creditText.Size = UDim2.new(1, 0, 0, 80)
-creditText.Position = UDim2.new(0, 0, 0.5, -40)
-creditText.BackgroundTransparency = 1
-creditText.Text = "BY: GALAXYSOFTER"
-creditText.Font = Enum.Font.GothamBlack
-creditText.TextSize = 48
-creditText.Parent = creditGui
-
-local hue = 0
-local rainbowConnection
-
-local function startRainbow()
-    hue = 0
-    rainbowConnection = RunService.RenderStepped:Connect(function(dt)
-        hue = (hue + dt * 0.2) % 1
-        creditText.TextColor3 = Color3.fromHSV(hue, 1, 1)
-    end)
-end
-
-local function showCredit()
-    startRainbow()
-    creditText.TextTransparency = 1
-    TweenService:Create(creditText, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-        TextTransparency = 0
-    }):Play()
-    task.wait(3)
-    local tweenOut = TweenService:Create(creditText, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-        TextTransparency = 1
-    })
-    tweenOut:Play()
-    tweenOut.Completed:Wait()
-    if rainbowConnection then rainbowConnection:Disconnect() end
-    creditText:Destroy()
-end
-task.spawn(showCredit)
 
 -- КОНТЕЙНЕРЫ
 local itemContainer = Instance.new("Frame")
@@ -95,18 +100,158 @@ local function getIcon(toolName)
     return ICONS["Default"]
 end
 
+-- МЕНЮ
+local menuGui = Instance.new("ScreenGui")
+menuGui.Name = "MenuGui"
+menuGui.ResetOnSpawn = false
+menuGui.IgnoreGuiInset = true
+menuGui.DisplayOrder = 100
+menuGui.Parent = playerGui
+menuGui.Enabled = false
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 400, 0, 500)
+mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = menuGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 15)
+mainCorner.Parent = mainFrame
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(255, 0, 0)
+mainStroke.Thickness = 2
+mainStroke.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Position = UDim2.new(0, 0, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "NOTIFICATION COLOR"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 20
+title.Parent = mainFrame
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -40, 0, 10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.Parent = mainFrame
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(1, 0)
+closeCorner.Parent = closeBtn
+
+closeBtn.MouseButton1Click:Connect(function()
+    menuGui.Enabled = false
+end)
+
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, -20, 1, -60)
+scrollFrame.Position = UDim2.new(0, 10, 0, 50)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.ScrollBarThickness = 0
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scrollFrame.Parent = mainFrame
+
+local uiList = Instance.new("UIListLayout")
+uiList.Padding = UDim.new(0, 5)
+uiList.Parent = scrollFrame
+
+local function createButton(themeName, displayName)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.Text = displayName
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Parent = scrollFrame
+    
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 6)
+    btnCorner.Parent = btn
+    
+    local padding = Instance.new("UIPadding")
+    padding.PaddingLeft = UDim.new(0, 10)
+    padding.Parent = btn
+
+    local indicator = Instance.new("Frame")
+    indicator.Size = UDim2.new(0, 4, 0, 20)
+    indicator.Position = UDim2.new(0, 0, 0.5, 0)
+    indicator.AnchorPoint = Vector2.new(0, 0.5)
+    indicator.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+    indicator.BorderSizePixel = 0
+    indicator.Visible = (currentTheme == themeName)
+    indicator.Parent = btn
+    
+    local indCorner = Instance.new("UICorner")
+    indCorner.CornerRadius = UDim.new(0, 2)
+    indCorner.Parent = indicator
+
+    btn.MouseButton1Click:Connect(function()
+        currentTheme = themeName
+        for _, child in ipairs(scrollFrame:GetChildren()) do
+            if child:IsA("TextButton") then
+                local ind = child:FindFirstChildOfClass("Frame")
+                if ind then
+                    ind.Visible = (child.Text == displayName)
+                end
+            end
+        end
+        showNotification("THEME SET", ICONS["Default"], itemContainer)
+    end)
+end
+
+-- Добавляем кнопки
+createButton("Purple", "Purple")
+createButton("Pink", "Pink")
+createButton("Black", "Black")
+createButton("Grey", "Grey")
+createButton("Yellow", "Yellow")
+createButton("Beige", "Beige")
+createButton("Red", "Red")
+createButton("Blue", "Blue")
+createButton("Green", "Green")
+createButton("Lime", "Lime")
+createButton("Cyan", "Cyan")
+createButton("Magenta", "Magenta")
+createButton("Coral", "Coral")
+createButton("Mint", "Mint")
+createButton("Lavender", "Lavender")
+createButton("Sky", "Sky")
+createButton("Peach", "Peach")
+createButton("Gold", "Gold")
+createButton("Navy", "Navy")
+createButton("Christmas", "Christmas")
+createButton("Halloween", "Halloween")
+createButton("billi alish", "billi alish")
+createButton("Pompompurin", "Pompompurin")
+createButton("Pusheen", "Pusheen")
+
 -- УВЕДОМЛЕНИЕ
 local function showNotification(text, iconId, parentContainer)
     for _, child in ipairs(parentContainer:GetChildren()) do
         if child:IsA("Frame") then child:Destroy() end
     end
 
-    -- Основной фрейм (черно-красный)
+    local theme = THEMES[currentTheme]
+
     local notif = Instance.new("Frame")
     notif.Size = SMALL_SIZE
     notif.Position = UDim2.new(0.5, 0, 0, 0)
     notif.AnchorPoint = Vector2.new(0.5, 0)
-    notif.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    notif.BackgroundColor3 = theme.Bg
     notif.BorderSizePixel = 0
     notif.ClipsDescendants = true
     notif.Parent = parentContainer
@@ -115,13 +260,40 @@ local function showNotification(text, iconId, parentContainer)
     corner.CornerRadius = UDim.new(1, 0)
     corner.Parent = notif
 
-    -- Ярко-красная обводка
+    -- ФОНОВАЯ КАРТИНКА (Если задана)
+    if theme.BgImage then
+        local bgImg = Instance.new("ImageLabel")
+        bgImg.Size = UDim2.new(1, 0, 1, 0)
+        bgImg.BackgroundTransparency = 1
+        bgImg.Image = theme.BgImage
+        bgImg.ScaleType = Enum.ScaleType.Crop
+        bgImg.Parent = notif
+        
+        -- Затемняем картинку, чтобы текст читался
+        local overlay = Instance.new("Frame")
+        overlay.Size = UDim2.new(1, 0, 1, 0)
+        overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        overlay.BackgroundTransparency = 0.5
+        overlay.Parent = notif
+    end
+
     local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(255, 0, 0)
+    stroke.Color = theme.Stroke
     stroke.Thickness = 3
     stroke.Parent = notif
 
-    -- КРАСНЫЕ УГЛЫ
+    -- КЛИК ПО УВЕДОМЛЕНИЮ
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ""
+    btn.Parent = notif
+    
+    btn.MouseButton1Click:Connect(function()
+        menuGui.Enabled = not menuGui.Enabled
+    end)
+
+    -- УГЛЫ
     local cornerColors = {
         UDim2.new(0, 10, 0, 10),
         UDim2.new(1, -10, 0, 10),
@@ -133,7 +305,7 @@ local function showNotification(text, iconId, parentContainer)
         cornerDot.Size = UDim2.new(0, 8, 0, 8)
         cornerDot.Position = pos
         cornerDot.AnchorPoint = Vector2.new(0.5, 0.5)
-        cornerDot.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        cornerDot.BackgroundColor3 = theme.Stroke
         cornerDot.BorderSizePixel = 0
         cornerDot.Parent = notif
         local dotCorner = Instance.new("UICorner")
@@ -141,74 +313,66 @@ local function showNotification(text, iconId, parentContainer)
         dotCorner.Parent = cornerDot
     end
 
-    -- БАНТИК СВЕРХУ
-    local bowLabel = Instance.new("TextLabel")
-    bowLabel.Size = UDim2.new(0, 25, 0, 25)
-    bowLabel.Position = UDim2.new(0.5, 0, 0, -12)
-    bowLabel.AnchorPoint = Vector2.new(0.5, 0)
-    bowLabel.BackgroundTransparency = 1
-    bowLabel.Text = "🎀"
-    bowLabel.TextScaled = true
-    bowLabel.Parent = notif
+    -- ДЕКОР
+    if theme.Icon ~= "" then
+        local bowLabel = Instance.new("TextLabel")
+        bowLabel.Size = UDim2.new(0, 25, 0, 25)
+        bowLabel.Position = UDim2.new(0.5, 0, 0, -12)
+        bowLabel.AnchorPoint = Vector2.new(0.5, 0)
+        bowLabel.BackgroundTransparency = 1
+        bowLabel.Text = theme.Icon
+        bowLabel.TextScaled = true
+        bowLabel.Parent = notif
+    end
 
-    -- ЁЛКА И ПОДАРКИ (СПРАВА)
-    local treeLabel = Instance.new("TextLabel")
-    treeLabel.Size = UDim2.new(0, 22, 0, 22)
-    treeLabel.Position = UDim2.new(1, -8, 1, 2)
-    treeLabel.AnchorPoint = Vector2.new(1, 1)
-    treeLabel.BackgroundTransparency = 1
-    treeLabel.Text = "🎄"
-    treeLabel.TextScaled = true
-    treeLabel.Parent = notif
+    if theme.Decor1 ~= "" then
+        local treeLabel = Instance.new("TextLabel")
+        treeLabel.Size = UDim2.new(0, 22, 0, 22)
+        treeLabel.Position = UDim2.new(1, -8, 1, 2)
+        treeLabel.AnchorPoint = Vector2.new(1, 1)
+        treeLabel.BackgroundTransparency = 1
+        treeLabel.Text = theme.Decor1
+        treeLabel.TextScaled = true
+        treeLabel.Parent = notif
+    end
 
-    local gift1 = Instance.new("TextLabel")
-    gift1.Size = UDim2.new(0, 16, 0, 16)
-    gift1.Position = UDim2.new(1, -30, 1, -2)
-    gift1.AnchorPoint = Vector2.new(1, 1)
-    gift1.BackgroundTransparency = 1
-    gift1.Text = "🎁"
-    gift1.TextScaled = true
-    gift1.Parent = notif
+    if theme.Decor2 ~= "" then
+        local gift1 = Instance.new("TextLabel")
+        gift1.Size = UDim2.new(0, 16, 0, 16)
+        gift1.Position = UDim2.new(1, -30, 1, -2)
+        gift1.AnchorPoint = Vector2.new(1, 1)
+        gift1.BackgroundTransparency = 1
+        gift1.Text = theme.Decor2
+        gift1.TextScaled = true
+        gift1.Parent = notif
+    end
 
-    local gift2 = Instance.new("TextLabel")
-    gift2.Size = UDim2.new(0, 16, 0, 16)
-    gift2.Position = UDim2.new(1, -48, 1, -2)
-    gift2.AnchorPoint = Vector2.new(1, 1)
-    gift2.BackgroundTransparency = 1
-    gift2.Text = "🎁"
-    gift2.TextScaled = true
-    gift2.Parent = notif
+    if theme.Decor3 ~= "" then
+        local snowman = Instance.new("TextLabel")
+        snowman.Size = UDim2.new(0, 22, 0, 22)
+        snowman.Position = UDim2.new(0, 8, 1, 2)
+        snowman.AnchorPoint = Vector2.new(0, 1)
+        snowman.BackgroundTransparency = 1
+        snowman.Text = theme.Decor3
+        snowman.TextScaled = true
+        snowman.Parent = notif
+    end
 
-    -- СНЕГОВИК (СЛЕВА ВНИЗУ)
-    local snowman = Instance.new("TextLabel")
-    snowman.Size = UDim2.new(0, 22, 0, 22)
-    snowman.Position = UDim2.new(0, 8, 1, 2)
-    snowman.AnchorPoint = Vector2.new(0, 1)
-    snowman.BackgroundTransparency = 1
-    snowman.Text = "⛄️"
-    snowman.TextScaled = true
-    snowman.Parent = notif
-
-    -- ПАДАЮЩИЕ СНЕЖИНКИ (7 штук)
-    for i = 1, 7 do
-        local snowflake = Instance.new("TextLabel")
-        snowflake.Size = UDim2.new(0, 12, 0, 12)
-        snowflake.BackgroundTransparency = 1
-        snowflake.Text = "❄️"
-        snowflake.TextScaled = true
-        snowflake.Parent = notif
-        
-        local startX = math.random(10, 90) / 100
-        local startY = -0.2
-        local endY = 1.2
-        local speed = math.random(3, 6)
-        
-        snowflake.Position = UDim2.new(startX, 0, startY, 0)
-        
-        local fallingTween = TweenService:Create(snowflake, TweenInfo.new(speed, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, true), {
-            Position = UDim2.new(startX, 0, endY, 0)
-        })
-        fallingTween:Play()
+    -- СНЕЖИНКИ
+    if theme.Snow then
+        for i = 1, 7 do
+            local snowflake = Instance.new("TextLabel")
+            snowflake.Size = UDim2.new(0, 12, 0, 12)
+            snowflake.BackgroundTransparency = 1
+            snowflake.Text = "❄️"
+            snowflake.TextScaled = true
+            snowflake.Parent = notif
+            local startX = math.random(10, 90) / 100
+            snowflake.Position = UDim2.new(startX, 0, -0.2, 0)
+            TweenService:Create(snowflake, TweenInfo.new(math.random(3, 6), Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, true), {
+                Position = UDim2.new(startX, 0, 1.2, 0)
+            }):Play()
+        end
     end
 
     -- Иконка предмета
@@ -222,7 +386,6 @@ local function showNotification(text, iconId, parentContainer)
     icon.Image = iconId
     icon.ScaleType = Enum.ScaleType.Fit
     icon.Parent = notif
-
     local iconCorner = Instance.new("UICorner")
     iconCorner.CornerRadius = UDim.new(0, 8)
     iconCorner.Parent = icon
@@ -233,7 +396,7 @@ local function showNotification(text, iconId, parentContainer)
     label.Position = UDim2.new(0, 60, 0, 0)
     label.BackgroundTransparency = 1
     label.Text = text
-    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextColor3 = theme.Text
     label.Font = Enum.Font.GothamBlack
     label.TextSize = 16
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -252,17 +415,12 @@ local function showNotification(text, iconId, parentContainer)
         tweenOut:Play()
         TweenService:Create(label, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
         TweenService:Create(icon, TweenInfo.new(0.2), {ImageTransparency = 1, BackgroundTransparency = 1}):Play()
-        TweenService:Create(bowLabel, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-        TweenService:Create(treeLabel, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-        TweenService:Create(gift1, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-        TweenService:Create(gift2, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-        TweenService:Create(snowman, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
         tweenOut.Completed:Wait()
         notif:Destroy()
     end)
 end
 
--- ЛОГИКА ПРЕДМЕТОВ (БЕЗ ЗВУКОВ)
+-- ЛОГИКА ПРЕДМЕТОВ
 local currentTool = nil
 
 local function onCharacter(character)
@@ -283,7 +441,7 @@ end
 if player.Character then onCharacter(player.Character) end
 player.CharacterAdded:Connect(onCharacter)
 
--- SHIFTLOCK (БЕЗ ЗВУКОВ)
+-- SHIFTLOCK
 local shiftLockActive = false
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
@@ -294,8 +452,35 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
-player.CharacterAdded:Connect(function()
-    for _, child in ipairs(shiftContainer:GetChildren()) do
-        if child:IsA("Frame") then child:Destroy() end
+-- ОТКРЫТИЕ МЕНЮ ПО КЛАВИШЕ M
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.M then
+        menuGui.Enabled = not menuGui.Enabled
     end
 end)
+
+-- Кредит
+local creditGui = Instance.new("ScreenGui")
+creditGui.Name = "CreditGui"
+creditGui.ResetOnSpawn = false
+creditGui.IgnoreGuiInset = true
+creditGui.DisplayOrder = 999
+creditGui.Parent = playerGui
+
+local creditText = Instance.new("TextLabel")
+creditText.Size = UDim2.new(1, 0, 0, 80)
+creditText.Position = UDim2.new(0, 0, 0.5, -40)
+creditText.BackgroundTransparency = 1
+creditText.Text = "BY: GALAXYSOFTER"
+creditText.Font = Enum.Font.GothamBlack
+creditText.TextSize = 48
+creditText.Parent = creditGui
+
+local hue = 0
+local rainbowConnection = RunService.RenderStepped:Connect(function(dt)
+    hue = (hue + dt * 0.2) % 1
+    creditText.TextColor3 = Color3.fromHSV(hue, 1, 1)
+end)
+task.wait(3)
+creditGui:Destroy()
