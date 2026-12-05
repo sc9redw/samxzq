@@ -1,8 +1,7 @@
--- LocalScript — Уведомления + Звуки + ShiftLock + Радужный кредит + Мороженое
+-- LocalScript — Уведомления с новогодним декором (без звуков и без сугроба)
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local SoundService = game:GetService("SoundService")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
@@ -10,36 +9,17 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 -- НАСТРОЙКИ
 local HOLD_TIME = 2
-local SMALL_SIZE = UDim2.new(0, 150, 0, 45)
-local BIG_SIZE = UDim2.new(0, 280, 0, 55)
+local SMALL_SIZE = UDim2.new(0, 170, 0, 50)
+local BIG_SIZE = UDim2.new(0, 300, 0, 60)
 
--- ЗВУКИ (замени ID на рабочие из Creator Store)
-local SOUNDS = {
-    ["Default"] = "rbxassetid://9112893331",   -- Капля (общий)
-    ["Ice Cream"] = "rbxassetid://9114861389", -- Звон колокольчика (мороженое)
-    ["Bomb"] = "rbxassetid://80024435867181",  -- Взрыв (бомба) - опционально
-}
-
--- ИКОНКИ
+-- ИКОНКИ ПРЕДМЕТОВ
 local ICONS = {
-    ["Default"] = "rbxassetid://6031091004",    -- Пустые руки
-    ["Knife"] = "rbxassetid://1234567890",      -- Замени на реальный ID ножа
-    ["Gun"] = "rbxassetid://1234567891",        -- Замени на реальный ID пистолета
-    ["Bomb"] = "rbxassetid://1234567892",       -- Замени на реальный ID бомбы
-    ["Ice Cream"] = "rbxassetid://1234567893",  -- Замени на реальный ID мороженого (MM2)
+    ["Default"] = "rbxassetid://6031091004",
+    ["Knife"] = "rbxassetid://1234567890",
+    ["Gun"] = "rbxassetid://1234567891",
+    ["Bomb"] = "rbxassetid://1234567892",
+    ["Ice Cream"] = "rbxassetid://1234567893",
 }
-
--- ФУНКЦИЯ ЗВУКА
-local function playSound(toolName)
-    local soundId = SOUNDS[toolName] or SOUNDS["Default"]
-    local sound = Instance.new("Sound")
-    sound.SoundId = soundId
-    sound.Volume = 0.5
-    sound.PlaybackSpeed = 1 + math.random(-10, 10) / 100
-    sound.Parent = SoundService
-    sound:Play()
-    sound.Ended:Connect(function() sound:Destroy() end)
-end
 
 -- GUI
 local screenGui = Instance.new("ScreenGui")
@@ -82,31 +62,27 @@ local function showCredit()
     TweenService:Create(creditText, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
         TextTransparency = 0
     }):Play()
-    
     task.wait(3)
-    
     local tweenOut = TweenService:Create(creditText, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
         TextTransparency = 1
     })
     tweenOut:Play()
     tweenOut.Completed:Wait()
-    
     if rainbowConnection then rainbowConnection:Disconnect() end
     creditText:Destroy()
 end
-
 task.spawn(showCredit)
 
 -- КОНТЕЙНЕРЫ
 local itemContainer = Instance.new("Frame")
-itemContainer.Size = UDim2.new(1, 0, 0, 120)
+itemContainer.Size = UDim2.new(1, 0, 0, 100)
 itemContainer.Position = UDim2.new(0, 0, 0, 20)
 itemContainer.BackgroundTransparency = 1
 itemContainer.Parent = screenGui
 
 local shiftContainer = Instance.new("Frame")
-shiftContainer.Size = UDim2.new(0, 200, 0, 120)
-shiftContainer.Position = UDim2.new(0, 20, 0.5, -60)
+shiftContainer.Size = UDim2.new(0, 200, 0, 100)
+shiftContainer.Position = UDim2.new(0, 20, 0.5, -50)
 shiftContainer.BackgroundTransparency = 1
 shiftContainer.Parent = screenGui
 
@@ -125,6 +101,7 @@ local function showNotification(text, iconId, parentContainer)
         if child:IsA("Frame") then child:Destroy() end
     end
 
+    -- Основной фрейм (черно-красный)
     local notif = Instance.new("Frame")
     notif.Size = SMALL_SIZE
     notif.Position = UDim2.new(0.5, 0, 0, 0)
@@ -138,11 +115,109 @@ local function showNotification(text, iconId, parentContainer)
     corner.CornerRadius = UDim.new(1, 0)
     corner.Parent = notif
 
+    -- Ярко-красная обводка
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(255, 0, 0)
+    stroke.Thickness = 3
+    stroke.Parent = notif
+
+    -- КРАСНЫЕ УГЛЫ
+    local cornerColors = {
+        UDim2.new(0, 10, 0, 10),
+        UDim2.new(1, -10, 0, 10),
+        UDim2.new(0, 10, 1, -10),
+        UDim2.new(1, -10, 1, -10)
+    }
+    for _, pos in ipairs(cornerColors) do
+        local cornerDot = Instance.new("Frame")
+        cornerDot.Size = UDim2.new(0, 8, 0, 8)
+        cornerDot.Position = pos
+        cornerDot.AnchorPoint = Vector2.new(0.5, 0.5)
+        cornerDot.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        cornerDot.BorderSizePixel = 0
+        cornerDot.Parent = notif
+        local dotCorner = Instance.new("UICorner")
+        dotCorner.CornerRadius = UDim.new(1, 0)
+        dotCorner.Parent = cornerDot
+    end
+
+    -- БАНТИК СВЕРХУ
+    local bowLabel = Instance.new("TextLabel")
+    bowLabel.Size = UDim2.new(0, 25, 0, 25)
+    bowLabel.Position = UDim2.new(0.5, 0, 0, -12)
+    bowLabel.AnchorPoint = Vector2.new(0.5, 0)
+    bowLabel.BackgroundTransparency = 1
+    bowLabel.Text = "🎀"
+    bowLabel.TextScaled = true
+    bowLabel.Parent = notif
+
+    -- ЁЛКА И ПОДАРКИ (СПРАВА)
+    local treeLabel = Instance.new("TextLabel")
+    treeLabel.Size = UDim2.new(0, 22, 0, 22)
+    treeLabel.Position = UDim2.new(1, -8, 1, 2)
+    treeLabel.AnchorPoint = Vector2.new(1, 1)
+    treeLabel.BackgroundTransparency = 1
+    treeLabel.Text = "🎄"
+    treeLabel.TextScaled = true
+    treeLabel.Parent = notif
+
+    local gift1 = Instance.new("TextLabel")
+    gift1.Size = UDim2.new(0, 16, 0, 16)
+    gift1.Position = UDim2.new(1, -30, 1, -2)
+    gift1.AnchorPoint = Vector2.new(1, 1)
+    gift1.BackgroundTransparency = 1
+    gift1.Text = "🎁"
+    gift1.TextScaled = true
+    gift1.Parent = notif
+
+    local gift2 = Instance.new("TextLabel")
+    gift2.Size = UDim2.new(0, 16, 0, 16)
+    gift2.Position = UDim2.new(1, -48, 1, -2)
+    gift2.AnchorPoint = Vector2.new(1, 1)
+    gift2.BackgroundTransparency = 1
+    gift2.Text = "🎁"
+    gift2.TextScaled = true
+    gift2.Parent = notif
+
+    -- СНЕГОВИК (СЛЕВА ВНИЗУ)
+    local snowman = Instance.new("TextLabel")
+    snowman.Size = UDim2.new(0, 22, 0, 22)
+    snowman.Position = UDim2.new(0, 8, 1, 2)
+    snowman.AnchorPoint = Vector2.new(0, 1)
+    snowman.BackgroundTransparency = 1
+    snowman.Text = "⛄️"
+    snowman.TextScaled = true
+    snowman.Parent = notif
+
+    -- ПАДАЮЩИЕ СНЕЖИНКИ (7 штук)
+    for i = 1, 7 do
+        local snowflake = Instance.new("TextLabel")
+        snowflake.Size = UDim2.new(0, 12, 0, 12)
+        snowflake.BackgroundTransparency = 1
+        snowflake.Text = "❄️"
+        snowflake.TextScaled = true
+        snowflake.Parent = notif
+        
+        local startX = math.random(10, 90) / 100
+        local startY = -0.2
+        local endY = 1.2
+        local speed = math.random(3, 6)
+        
+        snowflake.Position = UDim2.new(startX, 0, startY, 0)
+        
+        local fallingTween = TweenService:Create(snowflake, TweenInfo.new(speed, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, true), {
+            Position = UDim2.new(startX, 0, endY, 0)
+        })
+        fallingTween:Play()
+    end
+
+    -- Иконка предмета
     local icon = Instance.new("ImageLabel")
     icon.Size = UDim2.new(0, 36, 0, 36)
     icon.Position = UDim2.new(0, 8, 0.5, 0)
     icon.AnchorPoint = Vector2.new(0, 0.5)
-    icon.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    icon.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    icon.BackgroundTransparency = 0.8
     icon.BorderSizePixel = 0
     icon.Image = iconId
     icon.ScaleType = Enum.ScaleType.Fit
@@ -152,9 +227,10 @@ local function showNotification(text, iconId, parentContainer)
     iconCorner.CornerRadius = UDim.new(0, 8)
     iconCorner.Parent = icon
 
+    -- Текст
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -55, 1, 0)
-    label.Position = UDim2.new(0, 55, 0, 0)
+    label.Size = UDim2.new(1, -75, 1, 0)
+    label.Position = UDim2.new(0, 60, 0, 0)
     label.BackgroundTransparency = 1
     label.Text = text
     label.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -163,6 +239,7 @@ local function showNotification(text, iconId, parentContainer)
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = notif
 
+    -- АНИМАЦИЯ
     TweenService:Create(notif, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
         Size = BIG_SIZE
     }):Play()
@@ -175,12 +252,17 @@ local function showNotification(text, iconId, parentContainer)
         tweenOut:Play()
         TweenService:Create(label, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
         TweenService:Create(icon, TweenInfo.new(0.2), {ImageTransparency = 1, BackgroundTransparency = 1}):Play()
+        TweenService:Create(bowLabel, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
+        TweenService:Create(treeLabel, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
+        TweenService:Create(gift1, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
+        TweenService:Create(gift2, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
+        TweenService:Create(snowman, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
         tweenOut.Completed:Wait()
         notif:Destroy()
     end)
 end
 
--- ЛОГИКА ПРЕДМЕТОВ
+-- ЛОГИКА ПРЕДМЕТОВ (БЕЗ ЗВУКОВ)
 local currentTool = nil
 
 local function onCharacter(character)
@@ -188,15 +270,12 @@ local function onCharacter(character)
         if child:IsA("Tool") then
             currentTool = child
             showNotification("EQUIPPED", getIcon(child.Name), itemContainer)
-            playSound(child.Name) -- Выбирает звук по имени предмета
         end
     end)
-
     character.ChildRemoved:Connect(function(child)
         if child:IsA("Tool") and child == currentTool then
             currentTool = nil
             showNotification("STOWED", getIcon("Default"), itemContainer)
-            playSound("Default") -- При убирании всегда капля
         end
     end)
 end
@@ -204,16 +283,14 @@ end
 if player.Character then onCharacter(player.Character) end
 player.CharacterAdded:Connect(onCharacter)
 
--- SHIFTLOCK
+-- SHIFTLOCK (БЕЗ ЗВУКОВ)
 local shiftLockActive = false
-
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
     if input.KeyCode == Enum.KeyCode.LeftShift then
         shiftLockActive = not shiftLockActive
         local text = shiftLockActive and "ON" or "OFF"
         showNotification(text, ICONS["Default"], shiftContainer)
-        playSound("Default")
     end
 end)
 
